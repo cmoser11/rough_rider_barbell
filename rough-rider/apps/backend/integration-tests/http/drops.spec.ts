@@ -1,3 +1,4 @@
+/// <reference types="jest" />
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, ProductStatus } from "@medusajs/framework/utils"
@@ -111,12 +112,12 @@ medusaIntegrationTestRunner({
 
         const badEmail = await api
           .post("/store/drops/rodeo/interest", { email: "not-an-email" }, { headers })
-          .catch((e) => e.response)
+          .catch((e: { response: unknown }) => e.response)
         expect(badEmail.status).toBe(400)
 
         const ended = await api
           .post("/store/drops/rodeo/interest", { email: "fan@example.com" }, { headers })
-          .catch((e) => e.response)
+          .catch((e: { response: unknown }) => e.response)
         expect(ended.status).toBe(400)
       })
 

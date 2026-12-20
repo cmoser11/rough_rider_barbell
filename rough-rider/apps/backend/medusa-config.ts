@@ -61,10 +61,54 @@ const fileModule = process.env.S3_BUCKET
     ]
   : []
 
+// With REDIS_URL set (docker compose locally, managed Redis in production),
+// events, scheduled jobs, workflows, locks and caching run on Redis so more
+// than one server instance can share the load. Without it, in-memory
+// defaults are used.
+const redisUrl = process.env.REDIS_URL
+const redisModules = redisUrl
+  ? [
+      {
+        resolve: "@medusajs/medusa/event-bus-redis",
+        options: { redisUrl },
+      },
+      {
+        resolve: "@medusajs/medusa/workflow-engine-redis",
+        options: { redis: { redisUrl } },
+      },
+      {
+        resolve: "@medusajs/medusa/locking",
+        options: {
+          providers: [
+            {
+              resolve: "@medusajs/medusa/locking-redis",
+              id: "locking-redis",
+              is_default: true,
+              options: { redisUrl },
+            },
+          ],
+        },
+      },
+      {
+        resolve: "@medusajs/medusa/caching",
+        options: {
+          providers: [
+            {
+              resolve: "@medusajs/medusa/caching-redis",
+              id: "caching-redis",
+              is_default: true,
+              options: { redisUrl },
+            },
+          ],
+        },
+      },
+    ]
+  : []
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
-    redisUrl: process.env.REDIS_URL || undefined,
+    redisUrl: redisUrl || undefined,
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
@@ -100,5 +144,6 @@ module.exports = defineConfig({
         ]
       : []),
     ...fileModule,
+    ...redisModules,
   ],
 })

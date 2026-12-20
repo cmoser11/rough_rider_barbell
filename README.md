@@ -7,7 +7,7 @@ Built on [Medusa](https://medusajs.com) (open-source commerce engine) with a Nex
 ```
 rough_rider_barbell/
   Logo/                     brand logo (source file)
-  dev-db/                   local Postgres for development (no Docker needed)
+  docker-compose.yml        local Postgres + Redis
   rough-rider/              the app (Turborepo)
     apps/backend/           Medusa: API, admin dashboard, drops, emails
     apps/storefront/        Next.js storefront (what customers see)
@@ -15,13 +15,13 @@ rough_rider_barbell/
 
 ## Running it locally
 
-You need Node 22+. From this folder:
+You need Node 22+ and Docker Desktop (running). From this folder:
 
 ```bash
-cd dev-db && npm install && npm start
+docker compose up -d
 ```
 
-That starts Postgres on port 5432 and keeps running. In a second terminal:
+That starts Postgres (port 5432) and Redis (port 6379) in the background, reachable only from this computer. They restart with Docker Desktop, and data is kept between runs. Then:
 
 ```bash
 cd rough-rider && npm install && npm run dev
@@ -29,6 +29,8 @@ cd rough-rider && npm install && npm run dev
 
 - Store: http://localhost:8000
 - Admin: http://localhost:9000/app (login in `LOCAL_ADMIN_LOGIN.txt`, which git ignores)
+
+`docker compose down` stops the services and keeps the data; `docker compose down -v` also wipes the local database.
 
 First run on a new machine? Copy `apps/backend/.env.template` to `apps/backend/.env` and `apps/storefront/.env.template` to `apps/storefront/.env.local`. Then run `npx medusa db:migrate` in `apps/backend`, which also seeds the US region, shipping and placeholder products. Then create an admin with `npx medusa user -e you@example.com -p <password>` and paste the publishable key from **Settings > Publishable API Keys** into `.env.local`.
 
