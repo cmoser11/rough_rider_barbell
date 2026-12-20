@@ -56,35 +56,60 @@ First run on a new machine? Copy `apps/backend/.env.template` to `apps/backend/.
 
 ## Instagram
 
-- **Link in bio:** set it to `https://<your-domain>/links`. It's a fast, phone-first page with the current drop, the shop and best sellers.
+- **Link in bio:** https://rough-rider-barbell.vercel.app/us/links. It's a fast, phone-first page with the current drop, the shop and best sellers.
 - **Sharing:** product and drop links show the product image and title when shared (Open Graph tags).
-- **Instagram Shopping (product tags in posts):** in Meta Commerce Manager, add a data feed pointing to `https://<your-domain>/api/meta-feed.xml`. It refreshes hourly.
-- **Ads and analytics:** put your Meta Pixel ID in `NEXT_PUBLIC_META_PIXEL_ID`. The storefront then reports page views, product views, add-to-cart and purchases.
+- **Instagram Shopping (product tags in posts):** in Meta Commerce Manager, add a data feed pointing to https://rough-rider-barbell.vercel.app/api/meta-feed.xml. It refreshes hourly.
+- **Ads and analytics:** set your Meta Pixel ID as `NEXT_PUBLIC_META_PIXEL_ID` on Vercel. The storefront then reports page views, product views, add-to-cart and purchases.
 
-## Going live
+## The live site
 
-Create these accounts (all have free or cheap starter tiers), then set the matching variables from the `.env.template` files:
+| | Where it runs | URL |
+|---|---|---|
+| Store | Vercel, project `rough-rider-barbell` | https://rough-rider-barbell.vercel.app |
+| Admin and API | Railway, project `rough-rider-barbell`, service `backend` | https://backend-production-ded5d2a9.up.railway.app/app |
+| Database and Redis | Railway, same project (private network only) | none |
 
-1. **Stripe:** payments, including Apple Pay and Google Pay. Set `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET` on the backend and `NEXT_PUBLIC_STRIPE_KEY` on the storefront. In the admin, open **Settings > Regions > United States** and add the Stripe payment provider. Test with card `4242 4242 4242 4242` before you switch to live keys.
-2. **Resend:** sends order, shipping and drop emails. Verify your domain, then set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
-3. **Railway** (backend, about $5–20/month): deploy `rough-rider/apps/backend` and add the Postgres and Redis plugins. Set `DATABASE_URL`, `REDIS_URL`, strong random `JWT_SECRET` and `COOKIE_SECRET`, `MEDUSA_BACKEND_URL`, `STOREFRONT_URL` and the CORS variables to your real URLs. Build command: `npm run build`. Start command: `cd .medusa/server && npm install && npx medusa db:migrate && npm run start`.
-4. **Cloudflare R2:** stores product photos. Set the `S3_*` variables. Without them, uploads only work on local disk.
-5. **Vercel** (storefront, free tier): import the repo with root directory `rough-rider/apps/storefront`, and set the variables from its `.env.template`.
+The production admin login is in `PRODUCTION_ADMIN_LOGIN.txt`, which git ignores. Its email can't receive mail, so invite your real email in **Settings > Users**.
+
+### Deploying changes
+
+Both services deploy from the `main` branch on GitHub (`cmoser11/rough_rider_barbell`). Push to `main` and:
+
+- **Vercel** rebuilds the store, live in about 2 minutes.
+- **Railway** rebuilds the backend if anything under `rough-rider/apps/backend/` changed, live in about 3–5 minutes. Database migrations run on startup.
+
+Anything pushed to `main` goes straight to customers, so try changes locally first. A failed build doesn't replace the running version, so the site stays up; check the build log in the Vercel or Railway dashboard.
+
+Settings that matter if you ever rebuild a service:
+
+- **Vercel:** Root Directory `rough-rider/apps/storefront`, Node 22. Environment variables from `apps/storefront/.env.template`.
+- **Railway backend:** Root Directory `rough-rider`, Watch Paths `/rough-rider/apps/backend/**`, and the variable `RAILWAY_DOCKERFILE_PATH=apps/backend/Dockerfile`. `DATABASE_URL` is `${{Postgres.DATABASE_URL}}?sslmode=disable` and `REDIS_URL` is `${{Redis.REDIS_URL}}?family=0`. The other variables are listed in `apps/backend/.env.template`. To create an admin on a fresh database, set `MEDUSA_ADMIN_EMAIL` and `MEDUSA_ADMIN_PASSWORD`, deploy once, then delete both.
+
+### Before taking real orders
+
+Create these accounts, add the keys as variables on Railway or Vercel, and the next deploy picks them up:
+
+1. **Stripe:** payments, including Apple Pay and Google Pay. Set `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET` on Railway and `NEXT_PUBLIC_STRIPE_KEY` on Vercel. In the admin, open **Settings > Regions > United States** and add the Stripe payment provider. Test with card `4242 4242 4242 4242` before switching to live keys. Until then, checkout only offers a manual test payment that charges nothing.
+2. **Resend:** sends order, shipping and drop emails (until it's set up, emails are only logged). Verify your domain, then set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on Railway.
+3. **Cloudflare R2:** stores product photos. Set the `S3_*` variables on Railway. Without them, uploaded photos are lost whenever the backend redeploys.
+4. **Vercel plan:** the free Hobby plan is for non-commercial sites. A store taking sales needs Vercel Pro ($20/month).
+
+Railway costs roughly $5–20/month after the trial credit.
 
 ### Adding your domain later
 
 Buy the domain anywhere, then:
 
-- Point `www` (or the bare domain) at Vercel: Vercel > Project > Domains shows the DNS record to add.
-- Point `api.yourdomain.com` at Railway: Railway > Service > Settings > Domains.
-- Update `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `STOREFRONT_URL`, `MEDUSA_BACKEND_URL` and the CORS variables to the new URLs and redeploy. Update the Instagram bio link and the Meta feed URL.
+- Point `www` (or the bare domain) at Vercel: Vercel > Project > Settings > Domains shows the DNS record to add.
+- Point `api.yourdomain.com` at Railway: Railway > backend > Settings > Networking > Custom Domain.
+- Update the URLs: on Vercel, `NEXT_PUBLIC_BASE_URL` and `NEXT_PUBLIC_MEDUSA_BACKEND_URL`. On Railway, `MEDUSA_BACKEND_URL`, `STOREFRONT_URL`, `STORE_CORS`, `ADMIN_CORS` and `AUTH_CORS`. Then redeploy both, and update the Instagram bio link and the Meta feed URL.
 
 ## Not done yet
 
 - **Sales tax:** the US tax region has no rates, so checkout charges $0 tax. Turn on Stripe Tax, or add rates per state in **Settings > Tax Regions**, before launch.
 - **Shipping labels:** orders are marked shipped by hand with a tracking number. Buying labels inside the admin (Shippo or ShipStation) is not wired up.
 - **SMS drop alerts:** phone numbers and SMS consent are collected, but texts are not sent yet (Twilio would be the next step).
-- **Real product photos:** every product uses the logo as a placeholder. Upload photos per product in the admin.
+- **Real product photos:** every product uses the logo as a placeholder. Upload photos per product in the admin, after setting up Cloudflare R2.
 
 ## Tests
 
