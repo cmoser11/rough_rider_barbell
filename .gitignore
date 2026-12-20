@@ -1,0 +1,6 @@
+.DS_Store
+node_modules
+dev-db/data
+LOCAL_ADMIN_LOGIN.txt
+*.log
+*.tsbuildinfo
