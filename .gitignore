@@ -3,3 +3,4 @@ node_modules
 LOCAL_ADMIN_LOGIN.txt
 *.log
 *.tsbuildinfo
+PRODUCTION_ADMIN_LOGIN.txt

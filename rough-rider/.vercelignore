@@ -1,0 +1,8 @@
+# Only the storefront deploys to Vercel; keep local secrets and build output out.
+**/.env
+**/.env.*
+!**/.env.template
+**/node_modules
+**/.next
+**/.medusa
+apps/backend

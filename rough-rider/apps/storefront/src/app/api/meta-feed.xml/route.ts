@@ -9,7 +9,10 @@ import { HttpTypes } from "@medusajs/types"
  * Add https://<your-domain>/api/meta-feed.xml as a scheduled data feed in
  * Commerce Manager. One item per variant, grouped by product.
  */
-export const revalidate = 3600
+// Built on request (not at build time), so the build never depends on the
+// backend being up. Backend data and the response are cached for an hour.
+export const dynamic = "force-dynamic"
+const FEED_CACHE_SECONDS = 3600
 
 const BRAND = "Rough Rider Barbell Club"
 const PAGE_SIZE = 100
@@ -35,7 +38,7 @@ async function fetchAllProducts(regionId: string) {
           fields:
             "id,title,handle,description,thumbnail,*images,*variants,*variants.options,*variants.options.option,*variants.calculated_price,+variants.inventory_quantity,*categories",
         },
-        next: { revalidate },
+        next: { revalidate: FEED_CACHE_SECONDS },
       }
     )
     products.push(...page.products)
