@@ -29,12 +29,12 @@ import {
  */
 
 const BACKEND_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
-const PLACEHOLDER_IMAGE = `${BACKEND_URL}/static/placeholders/rough-rider-logo.jpg`
+export const PLACEHOLDER_IMAGE = `${BACKEND_URL}/static/placeholders/rough-rider-logo.jpg`
 
 const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"]
-const STARTING_STOCK = 25
+export const STARTING_STOCK = 25
 
-type SeedProduct = {
+export type SeedProduct = {
   title: string
   handle: string
   category: string
@@ -46,19 +46,7 @@ type SeedProduct = {
   colors?: string[]
 }
 
-const PRODUCTS: SeedProduct[] = [
-  {
-    title: "Rough Rider Club Tee",
-    handle: "club-tee",
-    category: "Tees",
-    description:
-      "Heavyweight cotton tee with the Rough Rider skull on the chest. Boxy fit, built to take a beating under the bar.",
-    price: 30,
-    sku: "RR-TEE",
-    weight: 250,
-    sizes: APPAREL_SIZES,
-    colors: ["Black", "White"],
-  },
+export const PRODUCTS: SeedProduct[] = [
   {
     title: "Cow Print Hoodie",
     handle: "cow-print-hoodie",
@@ -72,44 +60,20 @@ const PRODUCTS: SeedProduct[] = [
     colors: ["Black"],
   },
   {
-    title: "Rough Rider Trucker Hat",
-    handle: "trucker-hat",
-    category: "Headwear",
-    description: "Snapback trucker with an embroidered skull patch. One size fits most.",
+    title: "Rough Rider Club Tank",
+    handle: "club-tank",
+    category: "Tanks",
+    description:
+      "Lightweight training tank with the Rough Rider skull on the chest. Cut with deep armholes so it stays out of the way under the bar.",
     price: 28,
-    sku: "RR-HAT",
-    weight: 120,
-  },
-  {
-    title: "Lifting Straps",
-    handle: "lifting-straps",
-    category: "Gear",
-    description: "Cotton lifting straps for heavy pulls. Sold as a pair.",
-    price: 20,
-    sku: "RR-STRAPS",
-    weight: 100,
-  },
-  {
-    title: "Club Shaker Bottle",
-    handle: "shaker-bottle",
-    category: "Gear",
-    description: "28 oz shaker with a wire whisk ball. Dishwasher safe.",
-    price: 18,
-    sku: "RR-SHAKER",
-    weight: 200,
-  },
-  {
-    title: "Sticker Pack",
-    handle: "sticker-pack",
-    category: "Gear",
-    description: "Five vinyl stickers for your water bottle, belt case or truck.",
-    price: 6,
-    sku: "RR-STICKERS",
-    weight: 20,
+    sku: "RR-TANK",
+    weight: 150,
+    sizes: APPAREL_SIZES,
+    colors: ["Black", "White"],
   },
 ]
 
-function buildVariants(product: SeedProduct) {
+export function buildVariants(product: SeedProduct) {
   const sizes = product.sizes ?? []
   const colors = product.colors ?? []
   const usd = (amount: number) => [{ amount, currency_code: "usd" }]

@@ -1,10 +1,12 @@
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
+import { CATALOG_REVALIDATE_SECONDS } from "./catalog-cache"
 import { getCacheOptions } from "./cookies"
 
 export const listCategories = async (query?: Record<string, unknown>) => {
   const next = {
     ...(await getCacheOptions("categories")),
+    revalidate: CATALOG_REVALIDATE_SECONDS,
   }
 
   const limit = query?.limit || 100
@@ -20,7 +22,6 @@ export const listCategories = async (query?: Record<string, unknown>) => {
           ...query,
         },
         next,
-        cache: "force-cache",
       }
     )
     .then(({ product_categories }) => product_categories)
@@ -31,6 +32,7 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
 
   const next = {
     ...(await getCacheOptions("categories")),
+    revalidate: CATALOG_REVALIDATE_SECONDS,
   }
 
   return sdk.client
@@ -42,7 +44,6 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
           handle,
         },
         next,
-        cache: "force-cache",
       }
     )
     .then(({ product_categories }) => product_categories[0])

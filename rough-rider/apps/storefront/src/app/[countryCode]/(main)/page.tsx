@@ -21,7 +21,7 @@ export async function generateMetadata(props: {
   return {
     title: { absolute: "Rough Rider Barbell Club | Official Merch" },
     description:
-      "Official merch from Rough Rider Barbell Club. Tees, hoodies, hats and gear for people who lift heavy.",
+      "Official merch from Rough Rider Barbell Club. Hoodies and tanks for people who lift heavy.",
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {

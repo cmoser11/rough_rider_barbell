@@ -2,11 +2,13 @@
 
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
+import { CATALOG_REVALIDATE_SECONDS } from "./catalog-cache"
 import { getCacheOptions } from "./cookies"
 
 export const retrieveCollection = async (id: string) => {
   const next = {
     ...(await getCacheOptions("collections")),
+    revalidate: CATALOG_REVALIDATE_SECONDS,
   }
 
   return await sdk.client
@@ -14,7 +16,6 @@ export const retrieveCollection = async (id: string) => {
       `/store/collections/${id}`,
       {
         next,
-        cache: "force-cache",
       }
     )
     .then(({ collection }) => collection)
@@ -25,6 +26,7 @@ export const listCollections = async (
 ): Promise<{ collections: HttpTypes.StoreCollection[]; count: number }> => {
   const next = {
     ...(await getCacheOptions("collections")),
+    revalidate: CATALOG_REVALIDATE_SECONDS,
   }
 
   queryParams.limit = queryParams.limit || "100"
@@ -36,7 +38,6 @@ export const listCollections = async (
       {
         query: queryParams,
         next,
-        cache: "force-cache",
       }
     )
     .then(({ collections }) => ({ collections, count: collections.length }))
@@ -47,13 +48,13 @@ export const getCollectionByHandle = async (
 ): Promise<HttpTypes.StoreCollection | null> => {
   const next = {
     ...(await getCacheOptions("collections")),
+    revalidate: CATALOG_REVALIDATE_SECONDS,
   }
 
   return await sdk.client
     .fetch<HttpTypes.StoreCollectionListResponse>(`/store/collections`, {
       query: { handle, fields: "*products" },
       next,
-      cache: "force-cache",
     })
     .then(({ collections }) => collections[0] || null)
 }

@@ -25,7 +25,7 @@ const Hero = () => {
               {BRAND.tagline}
             </p>
             <p className="text-base text-ink/80 max-w-md">
-              Tees, hoodies, hats and gear from the club. Rep it at the gym and
+              Hoodies and tanks from the club. Rep it at the gym and
               everywhere else.
             </p>
             <div className="flex flex-wrap gap-3 justify-center small:justify-start">

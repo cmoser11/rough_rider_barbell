@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Rough Rider Barbell Club",
   },
   description:
-    "Official merch from Rough Rider Barbell Club. Tees, hoodies, hats and gear for people who lift heavy.",
+    "Official merch from Rough Rider Barbell Club. Hoodies and tanks for people who lift heavy.",
   openGraph: {
     siteName: "Rough Rider Barbell Club",
     type: "website",
