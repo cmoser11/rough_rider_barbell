@@ -88,6 +88,47 @@ const templates: Record<string, (data: TemplateData) => RenderedEmail> = {
         : undefined
     ),
   }),
+  "distributor-order-failed": (data) => ({
+    subject: `Order #${data.display_id ?? "?"}: ${data.distributor} needs attention`,
+    html: layout(
+      "A distributor order needs attention",
+      `<p style="font-size:16px;line-height:1.5;">${escape(data.distributor)} didn't take order <strong>#${escape(
+        data.display_id ?? "?"
+      )}</strong>.</p>
+      <p style="font-size:14px;color:#444;">${escape(data.error)}</p>
+      <p style="font-size:14px;color:#444;">${
+        data.giving_up
+          ? "It won't be retried. Open the order in the admin to retry or fulfill it by hand."
+          : `Attempt ${escape(data.attempts)}. It will be retried automatically.`
+      }</p>`
+    ),
+  }),
+  "low-stock": (data) => {
+    const items = (data.items as { product: string; variant: string; sku: string | null; available: number }[]) ?? []
+    const rows = items
+      .map(
+        (item) =>
+          `<tr><td style="padding:4px 8px;">${escape(item.product)}</td><td style="padding:4px 8px;">${escape(
+            item.variant
+          )}</td><td style="padding:4px 8px;">${escape(item.sku ?? "")}</td><td style="padding:4px 8px;text-align:right;">${escape(
+            item.available
+          )}</td></tr>`
+      )
+      .join("")
+    return {
+      subject: `Low stock: ${items.length} item${items.length === 1 ? "" : "s"}`,
+      html: layout(
+        "Running low",
+        `<p style="font-size:16px;line-height:1.5;">These have ${escape(
+          data.threshold
+        )} or fewer left to sell.</p>
+        <table style="font-size:14px;border-collapse:collapse;width:100%;">
+          <tr style="text-align:left;"><th style="padding:4px 8px;">Product</th><th style="padding:4px 8px;">Size</th><th style="padding:4px 8px;">SKU</th><th style="padding:4px 8px;text-align:right;">Left</th></tr>
+          ${rows}
+        </table>`
+      ),
+    }
+  },
 }
 
 export function renderTemplate(name: string, data: TemplateData): RenderedEmail {

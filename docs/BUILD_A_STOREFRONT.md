@@ -179,6 +179,12 @@ These are built into Rough Rider. On Path A you can keep them, restyle them, or 
 - `/api/meta-feed.xml` is a product feed for Meta Commerce Manager. It lets you tag products in Instagram posts once a Meta Business account is set up.
 - The Meta Pixel turns on when you set `NEXT_PUBLIC_META_PIXEL_ID`.
 
+**Size guides, distributors and the "ready to sell" check:**
+
+- Backend: `modules/sizing/`, `modules/distributor/`, `workflows/sizing`, `workflows/distributors`, the `*-distributor` subscribers and jobs, and `api/hooks/distributors`
+- Admin: **Size charts** and **Distributors** pages, plus widgets on product and order pages
+- [INVENTORY_AND_FULFILLMENT.md](INVENTORY_AND_FULFILLMENT.md) explains the whole setup and how to connect a real printer or warehouse.
+
 **If you started from scratch (Path B),** you can copy these folders across. A Medusa module needs to be registered in `medusa-config.ts`, and it needs its migrations to run with `npx medusa db:migrate`.
 
 ---

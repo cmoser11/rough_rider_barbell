@@ -122,6 +122,8 @@ module.exports = defineConfig({
   },
   modules: [
     { resolve: "./src/modules/drops" },
+    { resolve: "./src/modules/sizing" },
+    { resolve: "./src/modules/distributor" },
     {
       resolve: "@medusajs/medusa/notification",
       options: {

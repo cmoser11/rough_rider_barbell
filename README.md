@@ -45,6 +45,30 @@ First run on a new machine? Copy `apps/backend/.env.template` to `apps/backend/.
 | Discount codes and automatic sales | Promotions |
 | Customer accounts and order history | Customers |
 | Schedule a drop and see who signed up | **Drops** |
+| Size guides shown on product pages | **Size charts** |
+| Who makes and ships orders (printers, warehouses) | **Distributors** |
+| Check a product is ready to sell, pick its size guide and distributor | Products > a product (**Ready to sell**, **Selling setup**) |
+| See where an order is with its distributor, retry a failed one | Orders > an order (**Distributors**) |
+
+### Adding a product
+
+Everything lives in one database. A product added in the admin shows up on the site straight away, on its category page and in the right price-range filter.
+
+1. **Products > Create**: title, description, and photos (pick a thumbnail).
+2. Add a **Size** option (S, M, L, XL...). Each size becomes a variant. Give every variant a **SKU**, because distributors match items by SKU, and a **USD price**.
+3. **Organize**: pick a **category**. This decides which shop page it appears on.
+4. **Sales channels**: keep the default channel, or the product won't show on the site.
+5. **Stock**: in **Inventory**, set counts at the stockroom or warehouse. Print-on-demand items should have **Manage inventory** turned off, so they never sell out.
+6. On the product's page, under **Selling setup**, pick a **size guide** and a **distributor**. Leave the distributor as "Us" to ship it yourself.
+7. Check the **Ready to sell** box on the same page, fix anything it flags, then **Publish**.
+
+To add many at once, use **Products > Import** with a CSV file. Export one product first to get the column layout.
+
+### Distributors
+
+Once a distributor is set up, paid orders for its products go to it automatically, and the customer gets the "shipped" email with tracking when it reports back. Failed hand-offs retry on their own and email `ADMIN_ALERT_EMAIL`. Until a real distributor is signed, the **Mock** integration runs the whole flow with fake tracking. [docs/INVENTORY_AND_FULFILLMENT.md](docs/INVENTORY_AND_FULFILLMENT.md) covers how it works and how to connect a real one.
+
+A low-stock email goes to `ADMIN_ALERT_EMAIL` each morning for anything with `LOW_STOCK_THRESHOLD` (default 5) or fewer left.
 
 ### Running a drop
 
@@ -107,7 +131,8 @@ Buy the domain anywhere, then:
 ## Not done yet
 
 - **Sales tax:** the US tax region has no rates, so checkout charges $0 tax. Turn on Stripe Tax, or add rates per state in **Settings > Tax Regions**, before launch.
-- **Shipping labels:** orders are marked shipped by hand with a tracking number. Buying labels inside the admin (Shippo or ShipStation) is not wired up.
+- **Shipping labels:** orders you ship yourself are marked shipped by hand with a tracking number. Buying labels inside the admin (Shippo or ShipStation) is not wired up.
+- **A real distributor:** only the Mock integration exists. Each real one (Printful, ShipBob...) needs an adapter file; see [docs/INVENTORY_AND_FULFILLMENT.md](docs/INVENTORY_AND_FULFILLMENT.md).
 - **SMS drop alerts:** phone numbers and SMS consent are collected, but texts are not sent yet (Twilio would be the next step).
 - **Real product photos:** every product uses the logo as a placeholder. Upload photos per product in the admin, after setting up Cloudflare R2.
 
@@ -118,4 +143,4 @@ cd rough-rider/apps/backend
 DB_USERNAME=postgres DB_PASSWORD=postgres npm run test:integration:http
 ```
 
-These cover the drops API: listing, signup deduplication, validation, and launch (publishing products, marking signups notified).
+These cover the drops API (listing, signup deduplication, validation, launch), size charts, and the distributor flow on the Mock integration: hand-off, retries, webhook shipments and warehouse stock sync.
