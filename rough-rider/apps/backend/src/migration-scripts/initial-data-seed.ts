@@ -48,11 +48,11 @@ export type SeedProduct = {
 
 export const PRODUCTS: SeedProduct[] = [
   {
-    title: "Cow Print Hoodie",
-    handle: "cow-print-hoodie",
+    title: "Rough Rider Hoodie",
+    handle: "rough-rider-hoodie",
     category: "Hoodies",
     description:
-      "Midweight fleece hoodie with a cow print hood lining and the club logo on the back.",
+      "Midweight fleece hoodie with the Rough Rider Barbell Club logo.",
     price: 60,
     sku: "RR-HOODIE",
     weight: 600,

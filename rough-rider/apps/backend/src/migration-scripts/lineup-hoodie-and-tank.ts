@@ -1,7 +1,6 @@
 import { MedusaContainer } from "@medusajs/framework"
 import {
   ContainerRegistrationKeys,
-  Modules,
   ProductStatus,
 } from "@medusajs/framework/utils"
 import {
@@ -17,6 +16,7 @@ import {
   STARTING_STOCK,
   buildVariants,
 } from "./initial-data-seed"
+import { reindexProducts } from "../lib/reindex-products"
 
 /**
  * Narrows an existing store to the launch lineup in PRODUCTS (hoodie and
@@ -177,20 +177,5 @@ export default async function lineup_hoodie_and_tank({
     return
   }
 
-  // Workflows run here emit events that the search index may never receive,
-  // so rebuild it directly. A failure leaves the catalog change in place.
-  try {
-    const searchModule = container.resolve(Modules.SEARCH, {
-      allowUnregistered: true,
-    })
-    if (searchModule) {
-      await searchModule.reindex({ index: "product" })
-      logger.info("Rebuilt the product search index.")
-    }
-  } catch (error) {
-    logger.warn(
-      `Could not rebuild the product search index: ${(error as Error).message}. ` +
-        "Reindex it from the admin API (POST /admin/search-indexes/product/reindex)."
-    )
-  }
+  await reindexProducts(container)
 }
